@@ -1,0 +1,129 @@
+{
+  "description": "Standard Bluetooth GATT Services and Characteristics Decoders",
+  "services": {
+    "180f": {
+      "name": "Battery Service",
+      "icon": "🔋",
+      "characteristics": {
+        "2a19": {
+          "name": "Battery Level",
+          "format": "uint8",
+          "unit": "%",
+          "description": "Battery percentage (0-100)"
+        }
+      }
+    },
+    "181a": {
+      "name": "Environmental Sensing",
+      "icon": "🌡️",
+      "characteristics": {
+        "2a6e": {
+          "name": "Temperature",
+          "format": "int16_le",
+          "scale": 0.01,
+          "unit": "°C",
+          "description": "Temperature in Celsius"
+        },
+        "2a6f": {
+          "name": "Humidity",
+          "format": "uint16_le",
+          "scale": 0.01,
+          "unit": "%",
+          "description": "Relative humidity percentage"
+        },
+        "2a6d": {
+          "name": "Pressure",
+          "format": "uint32_le",
+          "scale": 0.1,
+          "unit": "Pa",
+          "description": "Atmospheric pressure in Pascals"
+        }
+      }
+    },
+    "180d": {
+      "name": "Heart Rate",
+      "icon": "❤️",
+      "characteristics": {
+        "2a37": {
+          "name": "Heart Rate Measurement",
+          "format": "custom",
+          "unit": "BPM",
+          "description": "Heart rate in beats per minute"
+        },
+        "2a38": {
+          "name": "Body Sensor Location",
+          "format": "uint8",
+          "unit": "",
+          "description": "Location of heart rate sensor"
+        }
+      }
+    },
+    "180a": {
+      "name": "Device Information",
+      "icon": "ℹ️",
+      "characteristics": {
+        "2a29": {
+          "name": "Manufacturer Name",
+          "format": "string",
+          "unit": "",
+          "description": "Device manufacturer"
+        },
+        "2a24": {
+          "name": "Model Number",
+          "format": "string",
+          "unit": "",
+          "description": "Device model number"
+        },
+        "2a25": {
+          "name": "Serial Number",
+          "format": "string",
+          "unit": "",
+          "description": "Device serial number"
+        },
+        "2a27": {
+          "name": "Hardware Revision",
+          "format": "string",
+          "unit": "",
+          "description": "Hardware version"
+        },
+        "2a26": {
+          "name": "Firmware Revision",
+          "format": "string",
+          "unit": "",
+          "description": "Firmware version"
+        },
+        "2a28": {
+          "name": "Software Revision",
+          "format": "string",
+          "unit": "",
+          "description": "Software version"
+        }
+      }
+    },
+    "1814": {
+      "name": "Running Speed and Cadence",
+      "icon": "🏃",
+      "characteristics": {
+        "2a53": {
+          "name": "RSC Measurement",
+          "format": "custom",
+          "unit": "m/s",
+          "description": "Running speed and cadence"
+        }
+      }
+    },
+    "1816": {
+      "name": "Cycling Speed and Cadence",
+      "icon": "🚴",
+      "characteristics": {
+        "2a5b": {
+          "name": "CSC Measurement",
+          "format": "custom",
+          "unit": "",
+          "description": "Cycling speed and cadence"
+        }
+      }
+    }
+  }
+}
+

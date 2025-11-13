@@ -1,0 +1,38 @@
+{
+  "description": "Bluetooth SIG Company Identifiers for Manufacturer Data",
+  "mappings": {
+    "76": {
+      "name": "Apple, Inc.",
+      "hex": "0x004c"
+    },
+    "117": {
+      "name": "Samsung Electronics Co. Ltd.",
+      "hex": "0x0075"
+    },
+    "6": {
+      "name": "Microsoft",
+      "hex": "0x0006"
+    },
+    "224": {
+      "name": "Google",
+      "hex": "0x00e0"
+    },
+    "89": {
+      "name": "Qualcomm",
+      "hex": "0x0059"
+    },
+    "101": {
+      "name": "Hewlett-Packard Company",
+      "hex": "0x0065"
+    },
+    "1103": {
+      "name": "Garmin International, Inc.",
+      "hex": "0x044f"
+    },
+    "1247": {
+      "name": "Amazon.com",
+      "hex": "0x04df"
+    }
+  }
+}
+

@@ -1,0 +1,60 @@
+{
+  "description": "Device type detection rules based on service UUIDs and manufacturer data",
+  "service_uuid_patterns": {
+    "0000180f": "Battery-powered Device",
+    "0000180d": "Heart Rate Monitor",
+    "0000181a": "Environmental Sensor",
+    "00001812": "HID Device",
+    "0000180a": "Generic Device",
+    "00001816": "Fitness Tracker",
+    "00001814": "Running Sensor",
+    "0000fe78": "HP Printer",
+    "0000fdf7": "HP Printer"
+  },
+  "manufacturer_patterns": {
+    "apple": {
+      "first_byte_detection": {
+        "0x02": "iBeacon",
+        "0x05": "AirDrop",
+        "0x07": "AirPods",
+        "0x09": "AirPlay",
+        "0x0a": "AirTag",
+        "0x0b": "Apple Watch",
+        "0x0c": "Handoff",
+        "0x0d": "WiFi Settings",
+        "0x0e": "Instant Hotspot",
+        "0x0f": "AirPrint",
+        "0x10": "Nearby Action",
+        "0x12": "Find My"
+      }
+    },
+    "samsung": {
+      "beacon_types": {
+        "01": "Smart Tag",
+        "02": "Galaxy Buds",
+        "03": "Galaxy Watch"
+      }
+    },
+    "hp": {
+      "service_data": {
+        "FDF7": "Printer Network Info"
+      }
+    }
+  },
+  "name_patterns": {
+    "patterns": [
+      {"regex": ".*Garmin.*", "type": "Fitness Tracker"},
+      {"regex": ".*Fitbit.*", "type": "Fitness Tracker"},
+      {"regex": ".*Watch.*", "type": "Smartwatch"},
+      {"regex": ".*Band.*", "type": "Fitness Tracker"},
+      {"regex": ".*AirPods.*", "type": "Headphones"},
+      {"regex": ".*Buds.*", "type": "Headphones"},
+      {"regex": ".*Speaker.*", "type": "Audio Device"},
+      {"regex": ".*Printer.*", "type": "Printer"},
+      {"regex": ".*DeskJet.*", "type": "Printer"},
+      {"regex": ".*Purifier.*", "type": "Air Purifier"},
+      {"regex": ".*Beacon.*", "type": "Beacon"}
+    ]
+  }
+}
+

@@ -1,0 +1,44 @@
+{
+  "app": {
+    "name": "Bleep",
+    "version": "1.0.0",
+    "description": "The friendly BLE scanner that makes Bluetooth security fun",
+    "author": "Bleep Team",
+    "license": "MIT"
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 5005,
+    "debug": false
+  },
+  "scanner": {
+    "rssi_history_size": 10,
+    "movement_threshold": 5,
+    "stationary_threshold": 2,
+    "max_log_entries": 1000,
+    "device_update_batch_delay_ms": 100
+  },
+  "security": {
+    "enable_write_testing": false,
+    "connection_timeout_seconds": 10,
+    "deep_scan_duration_seconds": 30,
+    "audit_skip_descriptors": true
+  },
+  "ui": {
+    "theme": "dark",
+    "auto_scroll": true,
+    "show_timestamps": true,
+    "show_hex_data": true,
+    "show_dec_data": true
+  },
+  "distance_estimation": {
+    "tx_power": -59,
+    "path_loss_exponent": 2.0,
+    "ranges": {
+      "immediate": 1,
+      "near": 3,
+      "far": 10
+    }
+  }
+}
+

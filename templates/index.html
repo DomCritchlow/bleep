@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bleep v1.0.0 - BLE Scanner</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background: #161b22;
+            border-bottom: 1px solid #30363d;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #c9d1d9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            background: #1f6feb;
+            color: #ffffff;
+        }
+
+        .controls {
+            background: #0d1117;
+            border-bottom: 1px solid #30363d;
+            padding: 12px 24px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            background: #21262d;
+            color: #c9d1d9;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #30363d;
+            border-color: #58a6ff;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #238636;
+            border-color: #238636;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2ea043;
+            border-color: #2ea043;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border-color: #da3633;
+            color: #f85149;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(248, 81, 73, 0.1);
+        }
+
+        .stats {
+            margin-left: auto;
+            display: flex;
+            gap: 16px;
+            font-size: 11px;
+            color: #8b949e;
+            font-weight: 500;
+        }
+
+        .filters {
+            background: #0d1117;
+            border-bottom: 1px solid #30363d;
+            padding: 8px 24px;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .filters-label {
+            font-size: 10px;
+            color: #6e7681;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 4px;
+            font-weight: 600;
+        }
+
+        .filter-btn {
+            padding: 4px 10px;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            background: #161b22;
+            color: #8b949e;
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .filter-btn:hover {
+            background: #21262d;
+            border-color: #58a6ff;
+            color: #c9d1d9;
+        }
+
+        .filter-btn.only {
+            background: #238636;
+            border-color: #238636;
+            color: white;
+        }
+
+        .filter-btn.only:hover {
+            background: #2ea043;
+            border-color: #2ea043;
+        }
+
+        .filter-btn.exclude {
+            background: #da3633;
+            border-color: #da3633;
+            color: white;
+        }
+
+        .filter-btn.exclude:hover {
+            background: #f85149;
+            border-color: #f85149;
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .devices-panel {
+            width: 320px;
+            background: #0d1117;
+            border-right: 1px solid #30363d;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .devices-panel h2 {
+            padding: 12px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6e7681;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #21262d;
+            background: #0d1117;
+        }
+
+        .devices-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .devices-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .devices-list::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+
+        .devices-list::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 4px;
+        }
+
+        .empty {
+            color: #6e7681;
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 13px;
+        }
+
+        .device-item {
+            padding: 16px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.15s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .device-item:hover {
+            border-color: #58a6ff;
+            background: #1c2128;
+        }
+        
+        .device-item.selected {
+            border-color: #3fb950;
+            background: #1c2128;
+        }
+        
+        .device-item.selected .device-name {
+            color: #3fb950;
+        }
+        
+        .device-content {
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .device-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #21262d;
+        }
+        
+        .audit-btn {
+            padding: 6px 10px;
+            border: 1px solid #d29922;
+            border-radius: 4px;
+            background: #6e4a1e;
+            color: #f0c977;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        
+        .audit-btn:hover:not(:disabled) {
+            background: #8b6028;
+            border-color: #f0c977;
+            transform: translateY(-1px);
+        }
+        
+        .audit-btn:disabled {
+            display: none;
+        }
+
+        .deep-scan-btn {
+            border-color: #58a6ff;
+            background: #1f6feb;
+            color: white;
+        }
+
+        .deep-scan-btn:hover:not(:disabled) {
+            background: #388bfd;
+            border-color: #79c0ff;
+        }
+
+        .device-header-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .device-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #c9d1d9;
+            line-height: 1.4;
+        }
+        
+        .device-type-guess {
+            color: #8b949e;
+            font-size: 12px;
+            font-weight: 400;
+        }
+        
+        .device-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        
+        .vendor-badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            background: #1f6feb;
+            color: white;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .info-badge {
+            font-size: 12px;
+            color: #8b949e;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+        
+        .beacon-icon {
+            color: #d29922;
+        }
+        
+        .movement-icon {
+            color: #3fb950;
+        }
+        
+        .movement-icon.maybe {
+            color: #d29922;
+        }
+
+        .device-meta {
+            font-size: 11px;
+            color: #6e7681;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            padding-top: 2px;
+        }
+        
+        .decoded-info {
+            font-size: 11px;
+            color: #58a6ff;
+            font-family: 'SF Mono', monospace;
+            background: rgba(88, 166, 255, 0.1);
+            padding: 6px 8px;
+            border-radius: 4px;
+            margin: 3px 0;
+            line-height: 1.4;
+        }
+        
+        .device-mac {
+            font-family: 'SF Mono', monospace;
+            color: #6e7681;
+        }
+
+        .rssi {
+            color: #58a6ff;
+            font-weight: 600;
+        }
+        
+        .distance {
+            color: #8b949e;
+        }
+
+        .data-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0d1117;
+        }
+
+        .panel-header {
+            padding: 12px 20px;
+            border-bottom: 1px solid #21262d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0d1117;
+        }
+
+        .panel-header h2 {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6e7681;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #8b949e;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle input {
+            cursor: pointer;
+        }
+
+        .data-log {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .data-log::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .data-log::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+
+        .data-log::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 5px;
+        }
+
+        .log-entry {
+            padding: 4px 0 4px 8px;
+            display: flex;
+            gap: 10px;
+            border-left: 2px solid transparent;
+            transition: all 0.15s;
+            font-size: 11px;
+        }
+
+        .log-entry:hover {
+            background: #161b22;
+            border-left-width: 3px;
+        }
+
+        .log-system { color: #8b949e; border-left-color: #8b949e; }
+        .log-info { color: #58a6ff; border-left-color: #58a6ff; }
+        .log-success { color: #3fb950; border-left-color: #3fb950; }
+        .log-warning { color: #d29922; border-left-color: #d29922; }
+        .log-error { color: #f85149; border-left-color: #f85149; }
+        .log-service { color: #bc8cff; border-left-color: #bc8cff; }
+        .log-data { color: #c9d1d9; border-left-color: #6e7681; }
+
+        .timestamp {
+            color: #6e7681;
+            font-weight: 500;
+            min-width: 85px;
+            font-size: 10px;
+        }
+
+        .device {
+            color: #d29922;
+            font-weight: 600;
+            min-width: 110px;
+            max-width: 110px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 10px;
+        }
+
+        .message {
+            flex: 1;
+            word-wrap: break-word;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <h1>🔵 Bleep</h1>
+                <span class="badge" style="background: #1f6feb;">v1.0.0</span>
+            </div>
+            <span class="badge">BLE Scanner · Your Bluetooth Detective</span>
+        </header>
+
+        <div class="controls">
+            <button id="startBtn" class="btn btn-primary">▶ Start</button>
+            <button id="stopBtn" class="btn btn-secondary" disabled>⏸ Stop</button>
+            <button id="clearLogBtn" class="btn">Clear Log</button>
+            <button id="clearDevicesBtn" class="btn">Clear Devices</button>
+            <div class="stats">
+                <span id="deviceCount">Devices: 0</span>
+                <span id="eventCount">Events: 0</span>
+            </div>
+        </div>
+
+        <div class="filters">
+            <span class="filters-label">Hide:</span>
+            <button class="filter-btn" data-filter="AirTag" onclick="toggleFilter('AirTag')">AirTag</button>
+            <button class="filter-btn" data-filter="Apple" onclick="toggleFilter('Apple')">Apple</button>
+            <button class="filter-btn" data-filter="Printer" onclick="toggleFilter('Printer')">Printer</button>
+            <button class="filter-btn" data-filter="Beacon" onclick="toggleFilter('Beacon')">Beacon Only</button>
+            <button class="filter-btn" data-filter="Unknown" onclick="toggleFilter('Unknown')">Unknown</button>
+        </div>
+
+        <div class="main-layout">
+            <aside class="devices-panel">
+                <h2>Devices</h2>
+                <div id="devicesList" class="devices-list">
+                    <p class="empty">No devices found</p>
+                </div>
+            </aside>
+
+            <main class="data-panel">
+                <div class="panel-header">
+                    <h2>Live Stream</h2>
+                    <label class="toggle">
+                        <input type="checkbox" id="autoScroll" checked>
+                        <span>Auto-scroll</span>
+                    </label>
+                </div>
+                <div id="dataLog" class="data-log">
+                    <div class="log-entry log-system">
+                        <span class="timestamp">[System]</span>
+                        <span class="message">Click "Start" to begin scanning</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        let autoScroll = true;
+        let eventCount = 0;
+        const devices = new Map();
+        let selectedDeviceId = null; // Track selected device ID for filtering
+        const filterStates = new Map(); // Track filter states: 'normal', 'only', 'exclude'
+
+        // DOM Elements
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const clearLogBtn = document.getElementById('clearLogBtn');
+        const clearDevicesBtn = document.getElementById('clearDevicesBtn');
+        const devicesList = document.getElementById('devicesList');
+        const dataLog = document.getElementById('dataLog');
+        const deviceCount = document.getElementById('deviceCount');
+        const eventCountEl = document.getElementById('eventCount');
+        const autoScrollCheckbox = document.getElementById('autoScroll');
+
+        // Socket events
+        socket.on('connect', () => {
+            console.log('Connected to server');
+        });
+
+        socket.on('device_list', (deviceList) => {
+            deviceList.forEach(device => {
+                devices.set(device.id, device);
+            });
+            updateDevicesList();
+        });
+
+        socket.on('device_discovered', (device) => {
+            const isNewDevice = !devices.has(device.id);
+            devices.set(device.id, device);
+            
+            // Only update list if it's a new device OR if device is selected (to update metadata)
+            if (isNewDevice || selectedDeviceId === device.id) {
+                updateDevicesList();
+            }
+        });
+
+        socket.on('log', (logData) => {
+            addLogEntry(logData);
+        });
+
+        socket.on('scan_status', (status) => {
+            startBtn.disabled = status.scanning;
+            stopBtn.disabled = !status.scanning;
+        });
+
+        socket.on('devices_cleared', () => {
+            devices.clear();
+            updateDevicesList();
+        });
+
+        // Button events
+        startBtn.addEventListener('click', () => {
+            socket.emit('start_scan');
+        });
+
+        stopBtn.addEventListener('click', () => {
+            socket.emit('stop_scan');
+        });
+
+        clearLogBtn.addEventListener('click', () => {
+            dataLog.innerHTML = '';
+            eventCount = 0;
+            eventCountEl.textContent = 'Events: 0';
+            selectedDeviceId = null; // Clear filter when clearing log
+            updateDevicesList();
+            socket.emit('clear_log');
+        });
+
+        clearDevicesBtn.addEventListener('click', () => {
+            socket.emit('clear_devices');
+        });
+
+        autoScrollCheckbox.addEventListener('change', (e) => {
+            autoScroll = e.target.checked;
+        });
+
+        // Security audit function
+        function auditDevice(deviceId, deviceName) {
+            socket.emit('security_audit', {
+                device_id: deviceId,
+                device_name: deviceName
+            });
+        }
+
+        // Deep scan function
+        function deepScanDevice(deviceId, deviceName) {
+            socket.emit('deep_scan', {
+                device_id: deviceId,
+                device_name: deviceName
+            });
+        }
+
+        // Toggle filter - cycles through: normal -> only -> exclude -> normal
+        function toggleFilter(filterType) {
+            const btn = document.querySelector(`.filter-btn[data-filter="${filterType}"]`);
+            const currentState = filterStates.get(filterType) || 'normal';
+            
+            let newState;
+            if (currentState === 'normal') {
+                newState = 'only';
+                btn.classList.add('only');
+                btn.classList.remove('exclude');
+            } else if (currentState === 'only') {
+                newState = 'exclude';
+                btn.classList.remove('only');
+                btn.classList.add('exclude');
+            } else {
+                newState = 'normal';
+                btn.classList.remove('only', 'exclude');
+            }
+            
+            // Clear other "only" filters - only one can be active at a time
+            if (newState === 'only') {
+                filterStates.forEach((state, type) => {
+                    if (type !== filterType && state === 'only') {
+                        filterStates.set(type, 'normal');
+                        const otherBtn = document.querySelector(`.filter-btn[data-filter="${type}"]`);
+                        otherBtn.classList.remove('only', 'exclude');
+                    }
+                });
+            }
+            
+            filterStates.set(filterType, newState);
+            updateDevicesList();
+        }
+
+        // Check if device matches filter type
+        function deviceMatchesFilter(device, filterType) {
+            switch(filterType) {
+                case 'AirTag':
+                    return device.device_type && device.device_type.includes('AirTag');
+                case 'Apple':
+                    return device.vendor === 'Apple' || (device.device_type && device.device_type.includes('Apple'));
+                case 'Printer':
+                    return device.device_type && device.device_type.includes('Printer');
+                case 'Beacon':
+                    return device.connectable === false;
+                case 'Unknown':
+                    return device.name === 'Unknown';
+                default:
+                    return false;
+            }
+        }
+
+        // Check if device should be shown
+        function shouldShowDevice(device) {
+            // Check for "only" filters first
+            const onlyFilter = Array.from(filterStates.entries()).find(([type, state]) => state === 'only');
+            if (onlyFilter) {
+                return deviceMatchesFilter(device, onlyFilter[0]);
+            }
+            
+            // Check for "exclude" filters
+            for (const [filterType, state] of filterStates.entries()) {
+                if (state === 'exclude' && deviceMatchesFilter(device, filterType)) {
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        // Update devices list
+        function updateDevicesList() {
+            const deviceArray = Array.from(devices.values());
+            
+            // Filter devices based on current filter states
+            const filteredDevices = deviceArray.filter(device => shouldShowDevice(device));
+            
+            // Count active filters
+            const activeFilters = Array.from(filterStates.values()).filter(state => state !== 'normal').length;
+            deviceCount.textContent = `Devices: ${filteredDevices.length}${activeFilters > 0 ? ` (${deviceArray.length - filteredDevices.length} filtered)` : ''}`;
+
+            if (filteredDevices.length === 0) {
+                devicesList.innerHTML = '<p class="empty">No devices match current filters</p>';
+                return;
+            }
+
+            // Keep devices in discovery order (Map maintains insertion order)
+            // No sorting - devices stay where they were discovered
+
+            devicesList.innerHTML = filteredDevices.map(device => {
+                const isSelected = selectedDeviceId === device.id;
+                
+                // Build device type/name line
+                const deviceType = device.device_type ? `<span class="device-type-guess">· ${device.device_type}</span>` : '';
+                const batteryInfo = device.battery ? ` · 🔋${device.battery}%` : '';
+                
+                // Build badges line
+                const vendorBadge = device.vendor ? `<span class="vendor-badge">${device.vendor}</span>` : '';
+                const beaconIcon = device.connectable === false ? `<span class="info-badge beacon-icon" title="Beacon Only">📡</span>` : '';
+                const movementIcon = device.movement === 'Moving' ? `<span class="info-badge movement-icon" title="Moving">📍</span>` : 
+                                     device.movement === 'Maybe moving' ? `<span class="info-badge movement-icon maybe" title="Maybe moving">📍</span>` : '';
+                
+                const badges = [vendorBadge, beaconIcon, movementIcon].filter(b => b).join('');
+                const badgesHtml = badges ? `<div class="device-badges">${badges}</div>` : '';
+                
+                // Build decoded info line
+                let decodedInfoHtml = '';
+                if (device.ip_address) {
+                    decodedInfoHtml += `<div class="decoded-info">🌐 IP: ${device.ip_address}</div>`;
+                }
+                if (device.decoded_info) {
+                    if (device.decoded_info.device_name) {
+                        decodedInfoHtml += `<div class="decoded-info">📛 ${device.decoded_info.device_name}</div>`;
+                    }
+                    if (device.decoded_info.other && device.decoded_info.other.length > 0) {
+                        device.decoded_info.other.forEach(info => {
+                            decodedInfoHtml += `<div class="decoded-info">ℹ️ ${info}</div>`;
+                        });
+                    }
+                }
+                
+                // Disable audit button for beacon-only devices
+                const auditDisabled = device.connectable === false ? 'disabled' : '';
+                
+                return `
+                    <div class="device-item ${isSelected ? 'selected' : ''}">
+                        <div class="device-content" onclick="toggleDeviceFilter('${device.id}')">
+                            <div class="device-header-row">
+                                <span class="device-name">${escapeHtml(device.name)}</span>${deviceType}${batteryInfo}
+                            </div>
+                            
+                            ${badgesHtml}
+                            
+                            ${decodedInfoHtml}
+                            
+                            <div class="device-meta">
+                                <span class="device-mac">${device.id.substring(0, 17)}</span>
+                                <span class="rssi">${device.rssi} dBm</span>
+                                ${device.distance ? `<span class="distance">${device.distance}</span>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="device-actions">
+                            <button class="audit-btn" ${auditDisabled} onclick="auditDevice('${device.id}', '${escapeHtml(device.name)}')">
+                                🔐 Audit
+                            </button>
+                            <button class="audit-btn deep-scan-btn" ${auditDisabled} onclick="deepScanDevice('${device.id}', '${escapeHtml(device.name)}')">
+                                🔬 Deep Scan
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Toggle device filter
+        function toggleDeviceFilter(deviceId) {
+            if (selectedDeviceId === deviceId) {
+                // Clicking the same device - deselect and show all
+                selectedDeviceId = null;
+                showAllLogs();
+            } else {
+                // Select this device and filter logs
+                selectedDeviceId = deviceId;
+                const device = devices.get(deviceId);
+                if (device) {
+                    filterLogsByDeviceName(device.name);
+                }
+            }
+            updateDevicesList();
+        }
+        
+        // Filter logs to show only selected device by ID
+        function filterLogsByDeviceName(deviceName) {
+            const allEntries = dataLog.querySelectorAll('.log-entry');
+            allEntries.forEach(entry => {
+                // Check if this log entry matches the selected device ID
+                const entryDeviceId = entry.dataset.deviceId;
+                if (!entryDeviceId) {
+                    // System messages without device - hide
+                    entry.style.display = 'none';
+                } else {
+                    if (entryDeviceId === selectedDeviceId) {
+                        entry.style.display = 'flex';
+                    } else {
+                        entry.style.display = 'none';
+                    }
+                }
+            });
+        }
+        
+        // Show all logs
+        function showAllLogs() {
+            const allEntries = dataLog.querySelectorAll('.log-entry');
+            allEntries.forEach(entry => {
+                entry.style.display = 'flex';
+            });
+        }
+
+        // Add log entry
+        function addLogEntry(logData) {
+            eventCount++;
+            eventCountEl.textContent = `Events: ${eventCount}`;
+
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${logData.type}`;
+            
+            // Store device ID in data attribute for filtering
+            if (logData.device_id) {
+                entry.dataset.deviceId = logData.device_id;
+            }
+
+            const timestamp = document.createElement('span');
+            timestamp.className = 'timestamp';
+            timestamp.textContent = `[${logData.timestamp}]`;
+            entry.appendChild(timestamp);
+
+            if (logData.device) {
+                const device = document.createElement('span');
+                device.className = 'device';
+                device.textContent = `[${logData.device}]`;
+                entry.appendChild(device);
+            }
+
+            const message = document.createElement('span');
+            message.className = 'message';
+            message.textContent = logData.message;
+            entry.appendChild(message);
+
+            // Apply filter if a device is selected
+            if (selectedDeviceId) {
+                if (!logData.device_id || logData.device_id !== selectedDeviceId) {
+                    entry.style.display = 'none';
+                }
+            }
+
+            dataLog.appendChild(entry);
+
+            if (autoScroll) {
+                dataLog.scrollTop = dataLog.scrollHeight;
+            }
+
+            // Limit entries
+            if (dataLog.children.length > 1000) {
+                dataLog.removeChild(dataLog.children[0]);
+            }
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
+
